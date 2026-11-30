@@ -64,6 +64,18 @@ img{max-width:100%}
 .cd-unit span{font-size:12px;color:var(--accent-on-dark)}
 .cd-fin{margin:0;font-weight:600;font-size:20px;color:var(--text-inverse)}
 @media (max-width:600px){.cd-units{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cd-unit{padding:12px 4px}.cd-unit b{font-size:28px}.cd-unit span{font-size:11px}}
+/* Portada en dos columnas en desktop (texto a la izquierda, contador a la derecha) */
+@media (min-width:900px){
+  .cover .wrap{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:48px;row-gap:22px;padding-block:44px 56px;align-items:start}
+  .cover .wrap > *{grid-column:1}
+  .cover .wrap > .countdown{grid-column:2;grid-row:1 / span 6;align-self:center;justify-self:stretch;margin-top:0;padding:24px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius-sm);gap:16px}
+  .cover h1{max-width:none;font-size:72px}
+  .cd-label{font-size:14px}
+  .cd-units{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .cd-unit{padding:18px 4px;min-width:0;overflow:hidden}
+  .cd-unit b{font-size:clamp(30px,3vw,44px)}
+  .cd-unit span{font-size:12px}
+}
 
 .ficha-sec{padding-block:64px}
 .ficha-head{display:grid;gap:8px;margin-bottom:32px}
@@ -79,7 +91,7 @@ h2{font-weight:800;font-size:clamp(30px,4.5vw,43px);line-height:1.1;letter-spaci
 .ficha a:hover{color:var(--highlight-hover)}
 @media (max-width:820px){.ficha{grid-template-columns:repeat(2,minmax(0,1fr))}.ficha > div:nth-child(odd){padding-left:0;border-left:0}}
 @media (max-width:440px){.ficha{grid-template-columns:minmax(0,1fr)}.ficha > div,.ficha > div + div{padding-left:0;border-left:0}}
-.values{list-style:none;margin:40px 0 0;padding:0;display:grid;gap:16px;max-width:70ch}
+.values{list-style:none;margin:40px 0 0;padding:0;display:grid;gap:18px}
 .values li{font-size:17px;line-height:1.5}
 .values li .emo{display:inline-block;width:1.6em;font-size:20px;line-height:1}
 .values strong{font-weight:600}
@@ -236,9 +248,8 @@ footer img{width:200px;height:auto;display:block}
   <section class="rsvp" id="confirmar">
     <div class="wrap">
       <div class="rsvp-field rsvp-cerrado">
-        <div class="label">RSVP</div>
         <h2>Confirmaciones cerradas ✨</h2>
-        <p>¡Gracias a todos por confirmar! Ya tenemos la lista completa. Si tuviste un cambio de planes, avisale directamente a quien te envió la invitación.</p>
+        <p>¡Gracias a todos por confirmar! Ya tenemos la lista completa. Si tuviste un cambio de planes, avisale directamente a Recursos Humanos.</p>
       </div>
     </div>
   </section>
@@ -282,6 +293,23 @@ footer img{width:200px;height:auto;display:block}
     document.getElementById('cd-d-l').textContent = d === 1 ? 'día' : 'días';
   }
   var timer = setInterval(tick, 1000); tick();
+
+  // Refuerzo del loop: algunos navegadores y celulares dejan el video congelado al final
+  document.querySelectorAll('video').forEach(function(v){
+    v.muted = true;
+    function restart(){
+      try { v.currentTime = 0; } catch(e){}
+      var p = v.play(); if (p && p.catch) p.catch(function(){});
+    }
+    v.addEventListener('ended', restart);
+    setInterval(function(){
+      if (v.duration && !v.paused && v.currentTime >= v.duration - 0.1){
+        var antes = v.currentTime;
+        restart();
+        setTimeout(function(){ if (v.currentTime >= antes - 0.05){ v.load(); restart(); } }, 400);
+      }
+    }, 500);
+  });
 
   document.querySelectorAll('a[href^="#"]').forEach(function(a){
     a.addEventListener('click', function(e){
